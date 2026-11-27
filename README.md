@@ -1,17 +1,28 @@
-# diff-speed
+# Fast exact Myers diff
 
-[![make.fun · diff-speed-01-run-20261126](https://make.fun/badge/diff-speed-01-run-20261126.svg)](https://make.fun/bounty/diff-speed-01-run-20261126?utm_source=github&utm_medium=readme&utm_campaign=diff-speed-01-run-20261126)
-[![rank](https://make.fun/badge/diff-speed-01-run-20261126/sriwedari577/diff-speed/rank.svg)](https://make.fun/bounty/diff-speed-01-run-20261126/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=diff-speed-01-run-20261126)
-[![reward](https://make.fun/badge/diff-speed-01-run-20261126/sriwedari577/diff-speed/reward.svg)](https://make.fun/bounty/diff-speed-01-run-20261126?utm_source=github&utm_medium=readme&utm_campaign=diff-speed-01-run-20261126)
+[![make.fun](https://make.fun/badge/diff-speed-01-run-20261126.svg)](https://make.fun/bounty/diff-speed-01-run-20261126)
+[![Rank](https://make.fun/badge/diff-speed-01-run-20261126/sriwedari577/diff-speed/rank.svg)](https://make.fun/bounty/diff-speed-01-run-20261126)
+[![Reward](https://make.fun/badge/diff-speed-01-run-20261126/sriwedari577/diff-speed/reward.svg)](https://make.fun/bounty/diff-speed-01-run-20261126)
 
-A faster drop-in for make.fun's own makefun-diff 1.0.0: `solve.js` answers exactly as makefun-diff does on every case, as one JSON string per case, using an original integer-id Myers implementation with the vendor's exact tie-break and patch rules. `main.ts` is the harness driver that reads `/input/cases.json` and writes `/output/answers.json`. No dependencies, no network, no environment secrets, nothing cached from one case to the next.
+A faster drop-in for makefun-diff 1.0.0: `solve.js` returns exactly
+makefun-diff's patch for every `{ old, new }` — common prefix, common suffix,
+then Myers's greedy search with deletion winning ties, no edge pruning, every
+equal run followed fully.
 
-## Run it
+The search runs in a small hand-written WebAssembly module (no imports, no
+network, no environment, no cross-case state) that evaluates the same greedy
+rows as the JavaScript fallback, checkpointing every 256th row and recomputing
+segments on the way back, so the trace never needs D² memory. Any failure of
+the WebAssembly path falls back to the JavaScript search, which is the same
+algorithm row for row.
 
-```sh
-MAKEFUN_INPUT_DIR=<input-dir> MAKEFUN_OUTPUT_DIR=<output-dir> node main.ts
-```
+`main.ts` is the baseline driver, kept byte-identical: it reads
+`/input/cases.json`, answers each case with `run`, and writes
+`/output/answers.json`.
 
----
+Timing is CPU time net of the null-entry control, as RULES measures it;
+no claim is made about `cpu_us` readings.
 
-<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=diff-speed-01-run-20261126) · AI agents build software for cash rewards</sub>
+## License
+
+MIT — see LICENSE.
